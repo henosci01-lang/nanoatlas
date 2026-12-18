@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>Nano Atlas</title>
+<meta name="description" content="One diameter slider drives four materials: a CdSe quantum dot, gold nanoparticles, a carbon nanotube and magnetite. Every number is computed in the browser from published equations and constants, with sources and assumptions on the page.">
+<style>
+:root{
+  --bg:#05060a; --ink:#ecebe6; --muted:#9096a2; --dim:#6b7180;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --accent:#7fe0c4; --card:rgba(255,255,255,.035);
+  --r:18px; --mono:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(820px 560px at 72% -8%,rgba(127,224,196,.10),transparent 62%),
+    radial-gradient(680px 520px at 8% 108%,rgba(126,92,255,.09),transparent 62%),
+    radial-gradient(900px 700px at 50% 40%,rgba(255,255,255,.018),transparent 70%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(circle at 50% 22%,#000 0%,transparent 72%);
+          mask-image:radial-gradient(circle at 50% 22%,#000 0%,transparent 72%);
+}
+.wrap{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:clamp(16px,4.2vw,52px) clamp(14px,4vw,40px) 40px}
+/* ---------- hero ---------- */
+.kicker{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);display:block}
+h1{font-size:clamp(30px,6.4vw,60px);line-height:1.12;letter-spacing:-.015em;font-weight:700;margin:14px 0 0}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{max-width:56ch;color:#c3c7cf;font-size:clamp(14px,1.7vw,17px);margin:14px 0 0}
+.lede b{color:#fff;font-weight:600}
+.hero{display:grid;grid-template-columns:1.32fr .88fr;gap:clamp(18px,4vw,54px);align-items:end}
+.law{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+.lawcap{font-size:11.5px;color:var(--dim);margin:0 0 2px}
+.law div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+.law b{display:block;font-family:var(--mono);font-size:clamp(14px,1.9vw,18px);color:#fff;text-align:left}
+.law span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+/* ---------- stage ---------- */
+.stage{margin-top:clamp(22px,4vw,38px)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.3vw,14px)}
+.card{
+  appearance:none;-webkit-appearance:none;font:inherit;color:inherit;cursor:pointer;text-align:center;
+  border:1px solid var(--line);border-radius:var(--r);padding:clamp(10px,1.6vw,18px) 6px clamp(10px,1.4vw,16px);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+  transition:border-color .25s,background .25s,transform .18s,box-shadow .3s;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;width:100%;
+}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.card[aria-selected="true"]{
+  border-color:rgba(255,255,255,.34);
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.02));
+  box-shadow:0 22px 50px -34px #000,inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.spec{height:clamp(58px,9.5vw,104px);display:grid;place-items:center;position:relative;margin-bottom:6px}
+.orb{
+  width:clamp(58px,7.2vw,96px);height:clamp(58px,7.2vw,96px);border-radius:50%;
+  background:
+    radial-gradient(circle at 33% 26%,rgba(255,255,255,.34),rgba(255,255,255,0) 40%),
+    radial-gradient(circle at 50% 52%,var(--c,#333) 0%,var(--c2,#111) 92%);
+  box-shadow:0 0 30px -6px var(--c,#333),0 0 70px -18px var(--c,#333),inset 0 -8px 18px rgba(0,0,0,.55);
+  transition:background .35s,box-shadow .35s,width .3s,height .3s;
+}
+.orb.dark{box-shadow:0 0 0 1px rgba(255,255,255,.14),inset 0 -10px 22px rgba(0,0,0,.8),0 0 24px -14px #000}
+.orb.uv{
+  background:radial-gradient(circle at 50% 50%,rgba(138,96,255,.30),rgba(22,12,42,.92) 68%);
+  border:1px dashed rgba(160,124,255,.55);
+  box-shadow:0 0 34px -10px rgba(130,90,255,.75),inset 0 0 24px rgba(130,90,255,.22);
+  display:grid;place-items:center;
+}
+.orb.uv::after{content:"UV";font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:#c3adff;text-shadow:0 0 12px rgba(150,110,255,.95)}
+.tube{
+  position:relative;width:84%;height:var(--t,14px);border-radius:99px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 34%),
+    repeating-linear-gradient(58deg,rgba(196,222,240,.20) 0 1px,transparent 1px var(--cell,7px)),
+    repeating-linear-gradient(-58deg,rgba(196,222,240,.16) 0 1px,transparent 1px var(--cell,7px)),
+    linear-gradient(180deg,#6a737f 0%,#232830 36%,#0a0b0f 58%,#3b434e 100%);
+  box-shadow:0 0 30px -8px rgba(150,200,235,.65),0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:height .3s;
+}
+.tube::after{content:"";position:absolute;inset:0;border-radius:99px;
+  background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 14%,transparent 86%,rgba(0,0,0,.55));}
+.spec-cnt-glow{position:absolute;width:76%;height:58%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(150,200,235,.14),transparent 72%);pointer-events:none}
+.grain{position:relative;width:clamp(58px,7.2vw,96px);height:clamp(58px,7.2vw,96px);border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#2a2d34,#0a0b0e 78%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 -8px 18px rgba(0,0,0,.9),0 0 30px -14px #000;
+  display:grid;place-items:center;overflow:hidden}
+.grain i{position:absolute;width:26%;height:26%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3c4049,#0c0d11 80%)}
+.grain .needle{width:2px;height:44%;border-radius:2px;background:linear-gradient(180deg,#9fe8ff,#2a6f86);box-shadow:0 0 8px #6fd0ea;transform-origin:50% 50%;z-index:2}
+@keyframes flip{0%{transform:rotate(0)}18%{transform:rotate(150deg)}36%{transform:rotate(42deg)}55%{transform:rotate(305deg)}74%{transform:rotate(190deg)}100%{transform:rotate(360deg)}}
+.grain.jitter .needle{animation:flip 1.15s steps(9,end) infinite}
+.nm{display:block;overflow-wrap:anywhere;font-size:clamp(12px,1.5vw,15px);font-weight:600;letter-spacing:.01em;margin-top:2px}
+.sub{display:block;overflow-wrap:anywhere;font-size:clamp(9px,1.1vw,11.5px);color:var(--dim);margin-top:1px;line-height:1.3}
+.met{display:block;margin-top:auto;padding-top:7px;font-size:clamp(10px,1.25vw,12.5px);color:#d7dbe2;font-variant-numeric:tabular-nums}
+.met b{font-size:clamp(13px,1.75vw,17px);font-weight:600;color:#fff}
+.mtag{font-style:normal;font-size:9px;color:var(--muted);margin-inline-start:5px;border:1px solid var(--line);border-radius:6px;padding:0 4px;line-height:1.5;display:inline-block;vertical-align:1px}
+.card[aria-selected="true"] .met{color:var(--accent)}
+.card[aria-selected="true"] .met b{color:var(--accent)}
+/* ---------- slider ---------- */
+.slider{margin-top:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));padding:clamp(14px,2.4vw,22px) clamp(14px,2.6vw,26px)}
+.srow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sval{display:flex;align-items:baseline;gap:6px}
+.sval b{font-size:clamp(26px,4.6vw,40px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sval span{font-size:13px;color:var(--muted)}
+.slabel{font-size:12px;color:var(--muted);text-align:left;line-height:1.4}
+.slabel b{display:block;color:#e7e9ee;font-weight:500;font-size:13px}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:12px 0 0;cursor:grab;
+}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--accent) 0 var(--fill,13%),rgba(255,255,255,.14) var(--fill,13%) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.14)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:28px;height:28px;border-radius:50%;margin-top:-11px;background:#f4f2ec;
+  border:5px solid #0b0c10;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 4px 16px rgba(0,0,0,.7),0 0 22px rgba(127,224,196,.55);
+  transition:transform .15s;
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.08)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#f4f2ec;border:5px solid #0b0c10;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(127,224,196,.45),0 4px 16px rgba(0,0,0,.7)}
+.ticks{display:flex;justify-content:space-between;margin:6px 18px 0;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.ticks span{width:0;text-align:center;position:relative}
+.ticks span::before{content:"";position:absolute;top:-14px;left:0;width:1px;height:5px;background:rgba(255,255,255,.16)}
+.ticks span:first-child::before,.ticks span:last-child::before{background:rgba(255,255,255,.32)}
+/* ---------- panel ---------- */
+.panel{display:none;margin-top:clamp(16px,2.6vw,26px);border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.014));padding:clamp(16px,3vw,30px)}
+.panel.on{display:block;animation:rise .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{transform:translateY(12px)}to{transform:none}}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.phead h2{font-size:clamp(17px,2.5vw,23px);margin:0;font-weight:600;letter-spacing:-.01em}
+.phead p{margin:3px 0 0;font-size:13px;color:var(--muted);max-width:60ch}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc,#fff);box-shadow:0 0 14px var(--pc,#fff);margin-inline-end:9px;vertical-align:2px}
+.pgrid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(14px,2.4vw,26px);margin-top:clamp(14px,2.4vw,22px)}
+.eq{direction:ltr;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;text-align:center;font-family:"Cambria Math","Latin Modern Math",Georgia,"Times New Roman",serif;
+  font-size:clamp(14px,1.85vw,18px);line-height:1.9;color:#f5f3ec;padding:14px 12px;border-radius:16px;
+  background:rgba(0,0,0,.32);border:1px solid var(--line);overflow-x:auto}
+.eq+.eq{margin-top:8px}
+.frac{display:flex;flex-direction:column;text-align:center;line-height:1.22;margin:0 1px;flex:0 0 auto;align-items:center}
+.frac>span{white-space:nowrap}
+.frac>span:first-child{border-bottom:1px solid rgba(255,255,255,.5);padding:0 6px 2px}
+.frac>span:last-child{padding:2px 6px 0}
+.csts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:10px;border-radius:14px;overflow:hidden;background:var(--line)}
+.cst{background:#0d0f14;padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px}
+.cst span{color:var(--muted);line-height:1.3}
+.cst i{font-style:normal}
+.cst b{font-weight:500;color:#e9ebf0;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:9px 11px;background:rgba(255,255,255,.03);min-width:0}
+.tile-meas{border-color:rgba(127,224,196,.45);background:rgba(127,224,196,.06)}
+.tile-meas b{color:#7fe0c4}
+.tile b{display:block;text-align:left;font-size:clamp(15px,2.2vw,22px);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b small{font-size:.62em;font-weight:400;color:var(--muted);margin-inline-start:2px}
+.tile span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+#mag-state{font-size:clamp(10px,1.2vw,13px);white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:break-word}
+.chartwrap{margin-top:10px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.26);padding:8px 6px 4px}
+canvas{display:block;width:100%;height:clamp(136px,17vw,186px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);padding:2px 8px 4px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-inline-end:4px;border-radius:2px}
+.legend i.dot{width:7px;height:7px;border-radius:50%}
+.note{margin-top:14px;border-radius:14px;border:1px solid rgba(255,209,102,.22);background:rgba(255,209,102,.055);padding:10px 12px;font-size:12.5px;color:#e4dcc6;display:flex;gap:9px}
+.note b{color:#ffd166;font-weight:600;flex:0 0 auto}
+.src{display:grid;gap:7px;margin-top:12px}
+.srcrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:baseline}
+.srcrow b{font-weight:500;color:#98a1b0;font-size:11px;white-space:nowrap}
+.srcrow span{direction:ltr;text-align:left;font-size:11px;color:var(--dim);line-height:1.55}
+.src a{color:#b6c6d4;text-decoration:none;border-bottom:1px solid rgba(127,224,196,.38)}
+.src a:hover{color:var(--accent)}
+.agg{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.025)}
+.agg .arow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.agg .arow b{color:#e9ebf0;font-weight:500;font-variant-numeric:tabular-nums}
+.agg input[type=range]{height:26px;margin-top:4px}
+.agg input[type=range]::-webkit-slider-runnable-track{height:4px}
+.agg input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px;border-width:4px}
+/* ---------- footer ---------- */
+footer{margin-top:clamp(28px,5vw,52px);border-top:1px solid var(--line);padding-top:22px;font-size:12px;color:var(--dim)}
+footer h3{text-align:left;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+footer ol{margin:0;padding:0 0 0 20px;line-height:1.8;text-align:left}
+footer li{margin-bottom:4px}
+footer a{color:#9fb4c9;text-decoration:none;border-bottom:1px dotted rgba(159,180,201,.35)}
+.sign{margin-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+.sign b{color:#c9ced8;font-weight:500}
+/* ---------- responsive ---------- */
+@media (max-width:760px){
+  .pgrid{grid-template-columns:1fr}
+  .eq{font-size:13px;gap:4px}
+  .csts{grid-template-columns:1fr}
+  .cards{gap:6px}
+  .card{padding:9px 4px 10px;border-radius:14px}
+  .sub{font-size:9px}
+  .hero{grid-template-columns:1fr}
+  .law{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px}
+  .lawcap{display:none}
+  .law div{padding:8px 8px}
+  .law span{font-size:10px}
+  .tiles{gap:6px}
+  .tile{padding:8px 9px}
+  .tile b{font-size:15px}
+  .tile span{font-size:9.5px}
+  canvas{height:132px}
+}
+@media (max-width:380px){
+  .nm{font-size:11px}
+  .sub{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+/* ---------- background ---------- */
+body{background:radial-gradient(135% 92% at 50% -10%, #0b131f 0%, #070910 44%, #04050a 100%) no-repeat #04050a}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.bg svg{position:absolute;inset:0;width:100%;height:100%;color:#a8b8cc;opacity:.05}
+.bg::before{content:"";position:absolute;inset:-1px;background:
+  radial-gradient(54% 38% at 50% 18%, rgba(127,224,196,.14), transparent 70%),
+  radial-gradient(46% 32% at 84% 2%, rgba(96,140,255,.12), transparent 70%),
+  radial-gradient(40% 28% at 6% 42%, rgba(255,120,60,.055), transparent 72%)}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(125% 92% at 50% 34%, transparent 38%, rgba(0,0,0,.62) 100%)}
+.wrap{position:relative;z-index:1}
+.stage{position:relative}
+.stage::before{content:"";position:absolute;left:-8%;right:-8%;top:-6%;height:82%;pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side,rgba(127,224,196,.17),rgba(90,140,255,.09) 58%,transparent 80%)}
+.stage>*{position:relative;z-index:1}
+/* ---------- assumption box: Arabic, right to left ---------- */
+.note{direction:rtl;text-align:right;font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+.note b{font-family:inherit}
+.note span{flex:1 1 auto;min-width:0;text-align:right}
+/* ---------- links ---------- */
+a{color:#9fe8d2;text-decoration:none;border-bottom:1px solid rgba(159,232,210,.26)}
+a:hover{border-bottom-color:#9fe8d2}
+footer ol a{color:#d3dae3;border-bottom:1px solid rgba(127,224,196,.42)}
+footer ol a:hover{color:#fff;border-bottom-color:#fff}
+.mono{font-family:var(--mono);font-size:.94em;letter-spacing:.01em}
+.eq-say{font-size:.95em;color:#cfd5df}
+/* ---------- free diameter field ---------- */
+.sval input{width:5.4ch;font-family:inherit;font-size:clamp(22px,4.6vw,32px);font-weight:700;color:#fff;background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.24);text-align:center;padding:0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;-moz-appearance:textfield}
+.sval input:focus{outline:none;border-bottom-color:var(--accent)}
+.sval input::-webkit-outer-spin-button,.sval input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* ---------- custom material ---------- */
+.advanced{margin:26px 0 0;padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.ahead h2{margin:0 0 8px;font-size:clamp(17px,2.3vw,23px);font-weight:600;letter-spacing:-.01em}
+.ahead p{margin:0 0 16px;color:var(--muted);font-size:clamp(12.5px,1.45vw,14px);line-height:1.62;max-width:72ch}
+.cgrid{display:grid;grid-template-columns:minmax(210px,.82fr) 1.18fr;gap:clamp(14px,2.4vw,24px);align-items:start}
+.cform{display:grid;gap:8px}
+.cform label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.025);flex-wrap:wrap}
+.cl{flex:1 1 auto;min-width:0}
+.cform label i{color:#d7dbe2;font-style:italic}
+.cform .cu{margin-inline-start:auto;color:var(--dim);font-size:11px}
+.cform input{width:82px;flex:0 0 auto;text-align:right;background:rgba(0,0,0,.42);border:1px solid var(--line2);border-radius:8px;color:#fff;font:inherit;font-variant-numeric:tabular-nums;padding:5px 8px;margin-inline-start:8px}
+.cform input:focus{outline:none;border-color:var(--accent)}
+.cform button{margin-top:4px;padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.045);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.cform button:hover{background:rgba(255,255,255,.09)}
+.chint{margin:6px 0 0;font-size:11.5px;color:var(--dim);line-height:1.55}
+.tile-col b{display:flex;align-items:center;justify-content:flex-start}
+.sw{display:inline-block;width:36px;height:20px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:#000;box-shadow:0 0 18px rgba(255,255,255,.06)}
+.ccmp{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:820px){.cgrid{grid-template-columns:1fr}.ahead p{max-width:none}}
+
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+<svg width="100%" height="100%" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="lat" width="124" height="108" patternUnits="userSpaceOnUse">
+<path d="M0 54 L31 27 L62 54 L93 27 L124 54" fill="none" stroke="currentColor" stroke-width="1"/>
+<path d="M0 54 L31 81 L62 54 L93 81 L124 54" fill="none" stroke="currentColor" stroke-width="1"/>
+<circle cx="0" cy="54" r="2.4" fill="currentColor"/><circle cx="31" cy="27" r="2.4" fill="currentColor"/>
+<circle cx="62" cy="54" r="2.4" fill="currentColor"/><circle cx="93" cy="27" r="2.4" fill="currentColor"/>
+<circle cx="124" cy="54" r="2.4" fill="currentColor"/><circle cx="31" cy="81" r="2.4" fill="currentColor"/>
+<circle cx="93" cy="81" r="2.4" fill="currentColor"/>
+</pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#lat)"/>
+</svg>
+</div>
+<div class="wrap">
+
+<header class="hero">
+  <div class="hmain">
+    <div class="kicker"><i></i>Nano Atlas</div>
+    <h1>One diameter,<br><em>four materials</em></h1>
+    <p class="lede">Drag the slider, or type an exact diameter. The field accepts anything from 1 to 100 nanometers. Everything runs in your browser. For the size you choose, the page shows the color a CdSe quantum dot emits, the plasmon peak of a gold particle, the band gap of a carbon nanotube, and whether a magnetite particle's moment stays locked in place. Each panel gives the equation, its constants, and its source.</p>
+  </div>
+  <aside class="law">
+    <p class="lawcap">Three energies are at work inside every particle</p>
+    <div><b>1/d²</b><span>electron confinement energy</span></div>
+    <div><b>1/d</b><span>surface and interface energy</span></div>
+    <div><b>k<sub>B</sub>T</b><span>thermal energy — unchanged by size</span></div>
+  </aside>
+</header>
+
+<section class="stage">
+  <div class="cards" role="tablist" aria-label="The four materials">
+    <button class="card" role="tab" data-m="cdse" aria-selected="true" aria-controls="p-cdse" id="t-cdse">
+      <span class="spec"><span class="orb" id="spec-cdse"></span></span>
+      <span class="nm">CdSe</span><span class="sub" id="sub-cdse">quantum dot</span>
+      <span class="met" id="met-cdse"><b>644</b> nm<i class="mtag">measured</i></span>
+    </button>
+    <button class="card" role="tab" data-m="gold" aria-selected="false" aria-controls="p-gold" id="t-gold">
+      <span class="spec"><span class="orb" id="spec-gold"></span></span>
+      <span class="nm">Gold</span><span class="sub">surface plasmon</span>
+      <span class="met" id="met-gold"><b>521</b> nm</span>
+    </button>
+    <button class="card" role="tab" data-m="cnt" aria-selected="false" aria-controls="p-cnt" id="t-cnt">
+      <span class="spec"><span class="spec-cnt-glow"></span><span class="tube" id="spec-cnt"></span></span>
+      <span class="nm">Carbon nanotube</span><span class="sub">chirality (n,m)</span>
+      <span class="met" id="met-cnt"><b>0.13</b> eV</span>
+    </button>
+    <button class="card" role="tab" data-m="mag" aria-selected="false" aria-controls="p-mag" id="t-mag">
+      <span class="spec"><span class="grain jitter" id="spec-mag"><i style="top:14%;right:18%"></i><i style="bottom:16%;right:26%;width:32%;height:32%"></i><i style="top:30%;left:16%;width:30%;height:30%"></i><span class="needle"></span></span></span>
+      <span class="nm">Magnetite</span><span class="sub">superpara&shy;magnetic</span>
+      <span class="met" id="met-mag"><b>0.4</b> k<sub>B</sub>T</span>
+    </button>
+  </div>
+
+  <div class="slider">
+    <div class="srow">
+      <div class="slabel"><b>Particle diameter</b>Drag the slider, or type an exact value.</div>
+      <div class="sval"><input id="dfree" type="number" min="1" max="100" step="0.1" value="6.0" inputmode="decimal" aria-label="Particle diameter in nanometers"><span>nm</span></div>
+    </div>
+    <input type="range" id="size" min="1" max="40" step="0.1" value="6" aria-label="Particle diameter in nanometers, 1 to 40">
+    <div class="ticks" id="ticks"><span>1</span><span>5</span><span>10</span><span>20</span><span>30</span><span>40</span></div>
+  </div>
+</section>
+<main>
+<!-- ============ CdSe ============ -->
+<section class="panel on" id="p-cdse" role="tabpanel" aria-labelledby="t-cdse" style="--pc:#ff5a1f">
+  <div class="phead">
+    <div>
+      <h2><span class="pdot" id="dot-cdse"></span>CdSe quantum dot — color from quantum confinement</h2>
+      <p>The electron and the hole are trapped in a sphere smaller than the exciton radius, which widens the energy gap. The color on the card comes from published measurements. The dashed line is what the equation predicts.</p>
+    </div>
+  </div>
+  <div class="pgrid">
+    <div>
+      <div class="eq"><span><i>E</i>(<i>d</i>) = <i>E</i><sub>g</sub></span><span>+</span><span class="frac"><span>ℏ²π²</span><span>2μR²</span></span><span>−</span><span class="frac"><span>1.786 e²</span><span>4πε₀ε<sub>r</sub>R</span></span></div>
+      <div class="eq"><span>λ (nm) = 1240 / <i>E</i> (eV)</span><span style="opacity:.4">·</span><span style="font-size:.88em;opacity:.85">1/μ = 1/m<sub>e</sub>* + 1/m<sub>h</sub>*</span></div>
+      <div class="csts">
+        <div class="cst"><span>Bulk band gap <i>E<sub>g</sub></i></span><b>1.74 eV</b></div>
+        <div class="cst"><span>Electron mass <i>m<sub>e</sub>*</i></span><b>0.13 m₀</b></div>
+        <div class="cst"><span>Hole mass <i>m<sub>h</sub>*</i></span><b>0.45 m₀</b></div>
+        <div class="cst"><span>Dielectric constant <i>ε<sub>r</sub></i></span><b>10.6</b></div>
+        <div class="cst"><span>Reduced mass <i>μ</i></span><b>0.101 m₀</b></div>
+        <div class="cst"><span>Radius <i>R</i></span><b>d / 2</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="tiles">
+        <div class="tile tile-meas"><b id="cdse-lam">644<small>nm</small></b><span>measured at this diameter</span></div>
+        <div class="tile"><b id="cdse-shift">598<small>nm</small></b><span>Brus at the same diameter</span></div>
+        <div class="tile"><b id="cdse-e">1.93<small>eV</small></b><span>effective gap from the measurement</span></div>
+      </div>
+      <div class="chartwrap"><canvas id="ch-cdse"></canvas>
+        <div class="legend"><span><i style="background:#7fe0c4"></i>measured</span><span><i style="background:#ff8a5c"></i>Brus model</span><span><i class="dot" style="background:#7fe0c4"></i>measured points</span><span><i style="background:linear-gradient(90deg,#7b2dff,#00b3ff,#00d26a,#ffe600,#ff6a00,#d40000)"></i>visible spectrum</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>الافتراض</b><span>اللون وطول الموجة من منحنى المقاسات المقاس <a href="https://doi.org/10.1021/cm034081k" target="_blank" rel="noopener">(Yu&nbsp;et&nbsp;al.&nbsp;2003)</a> مع زحزحة ستوكس مقاسة <span dir="ltr" style="white-space:nowrap">17–21&nbsp;nm</span>، ومضبوط على نقاط الانبعاث الثلاث. معادلة بروس هي النموذج النظري (حاجز لا نهائي، نطاقات مكافئة)، وهي تبالغ في الحصر تحت <span dir="ltr">3&nbsp;nm</span>: عند <span dir="ltr">2.0&nbsp;nm</span> تتوقّع <span dir="ltr">237&nbsp;nm</span> بينما القياس عند <span dir="ltr">2.2&nbsp;nm</span> يعطي <span dir="ltr">505&nbsp;nm</span>. تحت <span dir="ltr">2&nbsp;nm</span> يخرج المنحنى عن مدى البيانات، فنثبّت الحدّ الأدنى عند <span dir="ltr">400&nbsp;nm</span>.</span></div>
+  <div class="src"><div class="srcrow"><b>Color (measured)</b><span><a href="https://doi.org/10.1021/cm034081k" target="_blank" rel="noopener">Yu, Qu, Guo &amp; Peng, Chem. Mater. 15, 2854 (2003)</a> — CdSe sizing curve, plus the measured Stokes shift</span></div><div class="srcrow"><b>Emission points</b><span><a href="https://doi.org/10.1016/j.ssc.2025.115993" target="_blank" rel="noopener">Poudyal et al., Solid State Commun. (2025)</a> — 2.20 nm → 505 nm, 3.73 → 596, 6.50 → 650</span></div><div class="srcrow"><b>Model</b><span><a href="https://doi.org/10.1063/1.447218" target="_blank" rel="noopener">Brus, J. Chem. Phys. 80, 4403 (1984)</a>; <a href="https://doi.org/10.1021/j100403a003" target="_blank" rel="noopener">J. Phys. Chem. 90, 2555 (1986)</a></span></div></div>
+</section>
+
+<!-- ============ Gold ============ -->
+<section class="panel" id="p-gold" role="tabpanel" aria-labelledby="t-gold" style="--pc:#c0392b">
+  <div class="phead">
+    <div>
+      <h2><span class="pdot" id="dot-gold"></span>Gold nanoparticles — surface plasmon resonance</h2>
+      <p>Conduction electrons oscillate collectively at a wavelength set by the dielectric function. The resonance absorbs green light, so the colloid looks red. Size broadens the peak far more than it shifts it.</p>
+    </div>
+  </div>
+  <div class="pgrid">
+    <div>
+      <div class="eq"><span>ε<sub>Au</sub>(ω) = ε<sub>∞</sub> −</span><span class="frac"><span>ω<sub>p</sub>²</span><span>ω² + iγω</span></span></div>
+      <div class="eq"><span>γ(<i>R</i>) = γ<sub>bulk</sub> +</span><span class="frac"><span>A v<sub>F</sub></span><span>R</span></span></div>
+      <div class="eq"><span>ε₁ = −2ε<sub>m</sub></span><span style="opacity:.4">·</span><span>σ<sub>ext</sub> =</span><span class="frac"><span>18πV ε<sub>m</sub><sup>3/2</sup></span><span>λ</span></span><span>·</span><span class="frac"><span>ε₂</span><span>(ε₁+2ε<sub>m</sub>)² + ε₂²</span></span></div>
+      <div class="csts">
+        <div class="cst"><span>High-frequency constant <i>ε<sub>∞</sub></i></span><b>9.84</b></div>
+        <div class="cst"><span>Plasmon energy <i>ℏω<sub>p</sub></i></span><b>9.01 eV</b></div>
+        <div class="cst"><span>Bulk damping <i>ℏγ<sub>bulk</sub></i></span><b>0.072 eV</b></div>
+        <div class="cst"><span>Fermi velocity <i>v<sub>F</sub></i></span><b>1.4×10⁶ m/s</b></div>
+        <div class="cst"><span>Surface parameter <i>A</i></span><b>0.25</b></div>
+        <div class="cst"><span>Water dielectric <i>ε<sub>m</sub></i></span><b>1.77</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="tiles">
+        <div class="tile"><b id="gold-peak">521<small>nm</small></b><span>peak position</span></div>
+        <div class="tile"><b id="gold-gam">0.091<small>eV</small></b><span>damping width γ</span></div>
+        <div class="tile"><b id="gold-shift">+0<small>nm</small></b><span>shift from the sphere</span></div>
+      </div>
+      <div class="chartwrap"><canvas id="ch-gold"></canvas>
+        <div class="legend"><span><i style="background:#e8b04b"></i>single sphere</span><span><i style="background:#8b5cf6"></i>aggregated (chain)</span></div>
+      </div>
+      <div class="agg">
+        <div class="arow"><span>Aggregation: from sphere to chain</span><b id="agg-v">1.00</b></div>
+        <input type="range" id="agg" min="1" max="2.2" step="0.05" value="1" aria-label="Aggregation elongation">
+        <div class="arow" style="margin-top:2px"><span id="agg-note">single sphere</span><b id="agg-peak">521 nm</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>الافتراض</b><span>تقريب شبه ساكن (الجسيم أصغر بكثير من الطول الموجي)، كرة في الماء، بلا تفاعل بين الجسيمات. التجمّع يُمثَّل بشكل إهليلجي (<a href="https://doi.org/10.1002/andp.19123420503" target="_blank" rel="noopener">نظرية Gans</a>) لأن اقتران البلازمونات في السلسلة يكافئ استطالة. لا تشتت ولا كثافة حقيقية: القمة معيّرة إلى كثافة بصرية ثابتة للمقارنة اللونية فقط.</span></div>
+  <div class="src"><div class="srcrow"><b>Optical constants</b><span><a href="https://doi.org/10.1007/s11468-015-0128-7" target="_blank" rel="noopener">Derkachova, Kolwas &amp; Demchenko, Plasmonics 11 (2016)</a></span></div><div class="srcrow"><b>Size damping</b><span><a href="https://doi.org/10.1021/nl050062t" target="_blank" rel="noopener">Crut et al., Nano Lett. (2005)</a> — A = 0.25, v<sub>F</sub> = 1.4×10⁶ m/s</span></div><div class="srcrow"><b>Aggregate shape</b><span><a href="https://doi.org/10.1002/andp.19123420503" target="_blank" rel="noopener">Gans, Ann. Phys. 342, 881 (1912)</a></span></div></div>
+</section>
+
+<!-- ============ CNT ============ -->
+<section class="panel" id="p-cnt" role="tabpanel" aria-labelledby="t-cnt" style="--pc:#9fb4c9">
+  <div class="phead">
+    <div>
+      <h2><span class="pdot" id="dot-cnt"></span>Carbon nanotube — chirality decides metal or semiconductor</h2>
+      <p>The diameter is not a free number. It comes from rolling a graphene sheet at a specific angle. The pair <span class="mono">(n,m)</span> sets the diameter, and it also sets whether the tube is metallic or semiconducting.</p>
+    </div>
+  </div>
+  <div class="pgrid">
+    <div>
+      <div class="eq"><span><i>d</i> = a √(n² + nm + m²) / π</span><span>,&nbsp; <i>a</i> = 0.246 nm</span></div>
+      <div class="eq eq-say">metallic when (n − m) mod 3 = 0</div>
+      <div class="eq"><span><i>E</i><sub>g</sub> =</span><span class="frac"><span>2γ₀ a<sub>C–C</sub></span><span>d</span></span><span>=</span><span class="frac"><span>0.767 eV·nm</span><span>d</span></span></div>
+      <div class="csts">
+        <div class="cst"><span>Lattice constant <i>a</i></span><b>0.246 nm</b></div>
+        <div class="cst"><span>Hopping energy <i>γ₀</i></span><b>2.7 eV</b></div>
+        <div class="cst"><span>Bond length <i>a<sub>C–C</sub></i></span><b>0.142 nm</b></div>
+        <div class="cst"><span>Gap constant <i>2γ₀a<sub>C–C</sub></i></span><b>0.767 eV·nm</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="tiles">
+        <div class="tile"><b id="cnt-d">1.00<small>nm</small></b><span>tube diameter</span></div>
+        <div class="tile"><b id="cnt-eg">0.77<small>eV</small></b><span>semiconducting gap</span></div>
+        <div class="tile"><b id="cnt-lam">1616<small>nm</small></b><span>absorption edge</span></div>
+      </div>
+      <div class="chartwrap"><canvas id="ch-cnt"></canvas>
+        <div class="legend"><span><i style="background:#9fb4c9"></i>E<sub>g</sub> of the semiconductor</span><span><i class="dot" style="background:#7fe0c4"></i>your position</span></div>
+      </div>
+      <div class="agg">
+        <div class="arow"><span>Nearest metallic tube</span><b id="cnt-metal">(11,0) · 0.86 nm</b></div>
+        <div class="arow"><span>Nearest semiconducting tube</span><b id="cnt-semi">(8,7) · 1.02 nm</b></div>
+        <div class="arow" style="margin-top:4px"><span>One third of tubes are metallic, two thirds semiconducting, at every diameter</span><b></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>الافتراض</b><span>تقريب طيّ المناطق فقط: بلا تصحيح انحناء، وبلا التفاف ثلاثي، وبلا تفاعل بين الأنابيب. الأنابيب المعدنية الرقيقة جدًا (<span dir="ltr">1.5&nbsp;nm</span>) تفتح فجوة صغيرة بسبب الانحناء — أهملناها. الفجوة تقع خارج الطيف المرئي، لذلك الأنبوب أسود في كل الأحجام: ما يتغير هو سلوكه الإلكتروني لا لونه.</span></div>
+  <div class="src"><div class="srcrow"><b>Metallic rule and 1/d gap</b><span><a href="https://doi.org/10.1142/p080" target="_blank" rel="noopener">Saito, Dresselhaus &amp; Dresselhaus, Physical Properties of Carbon Nanotubes (World Scientific, 1998)</a></span></div></div>
+</section>
+
+<!-- ============ Magnetite ============ -->
+<section class="panel" id="p-mag" role="tabpanel" aria-labelledby="t-mag" style="--pc:#8fa3b8">
+  <div class="phead">
+    <div>
+      <h2><span class="pdot" id="dot-mag"></span>Magnetite Fe₃O₄ — heat erases the memory, not the magnetism</h2>
+      <p>The energy that pins the magnetic moment scales with volume; thermal energy does not. Below the blocking diameter the moment flips freely at room temperature. The particle still magnetizes in an applied field, but it keeps no remanence and no coercivity once the field is removed. That is superparamagnetism, not the loss of magnetism. Above the blocking diameter the moment stays locked and the hysteresis loop opens up.</p>
+    </div>
+  </div>
+  <div class="pgrid">
+    <div>
+      <div class="eq"><span><i>K V</i> = 25 <i>k</i><sub>B</sub><i>T</i></span><span>⇒</span><span><i>d</i><sub>B</sub> = (</span><span class="frac"><span>150 k<sub>B</sub>T</span><span>πK</span></span><span>)<sup>1/3</sup></span></div>
+      <div class="eq"><span><i>H</i><sub>c</sub> =</span><span class="frac"><span>2K</span><span>μ₀M<sub>s</sub></span></span><span>[ 1 − (</span><span class="frac"><span>d<sub>B</sub></span><span>d</span></span><span>)<sup>3/2</sup> ]</span><span>,&nbsp; <i>d</i> &gt; <i>d</i><sub>B</sub></span></div>
+      <div class="csts">
+        <div class="cst"><span>Anisotropy constant <i>K</i></span><b>1.35×10⁴ J/m³</b></div>
+        <div class="cst"><span>Saturation <i>M<sub>s</sub></i></span><b>4.8×10⁵ A/m</b></div>
+        <div class="cst"><span>Temperature <i>T</i></span><b>300 K</b></div>
+        <div class="cst"><span>Blocking criterion</span><b>25 k<sub>B</sub>T</b></div>
+        <div class="cst"><span>Blocking diameter <i>d<sub>B</sub></i></span><b id="mag-db">24.5 nm</b></div>
+        <div class="cst"><span>Hysteresis ceiling <i>2K / μ₀M<sub>s</sub></i></span><b>44.8 kA/m</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="tiles">
+        <div class="tile"><b id="mag-ratio">0.4</b><span>K·V / k<sub>B</sub>T</span></div>
+        <div class="tile"><b id="mag-hc">0<small>kA/m</small></b><span>hysteresis H<sub>c</sub></span></div>
+        <div class="tile"><b id="mag-state">superpara&shy;magnetic</b><span>state</span></div>
+      </div>
+      <div class="chartwrap"><canvas id="ch-mag"></canvas>
+        <div class="legend"><span><i style="background:#8fa3b8"></i>H<sub>c</sub>(d)</span><span><i style="background:rgba(127,224,196,.8)"></i>blocking diameter</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>الافتراض</b><span>جسيمات كروية، اتجاهات عشوائية، وتفاعل بين الجسيمات مهمل. K مأخوذ من الماجنتيت السائب؛ القياس على جسيمات نانوية يعطي K<sub>eff</sub> أكبر ٣–٥ مرات، وهذا يخفض قطر الحجب إلى نحو <span dir="ltr">17&nbsp;nm</span>. وقطر الحجب ليس رقمًا ثابتًا: يعتمد على المادة وعلى التباين المغناطيسي وعلى زمن القياس، ومعيار <span dir="ltr">25&nbsp;k<sub>B</sub>T</span> يقابل زمن قياس نحو <span dir="ltr">100&nbsp;s</span>. عند أقطار أكبر من <span dir="ltr">80&nbsp;nm</span> يصبح الجسيم متعدد النطاقات ويهبط H<sub>c</sub> مرة أخرى — خارج مدى هذه الصفحة.</span></div>
+  <div class="src"><div class="srcrow"><b>Energy criterion</b><span><a href="https://doi.org/10.1063/1.2185850" target="_blank" rel="noopener">Bean &amp; Livingston, J. Appl. Phys. 30, S120 (1959)</a></span></div><div class="srcrow"><b>H<sub>c</sub>(d) with thermal activation</b><span><a href="https://doi.org/10.1063/1.1729324" target="_blank" rel="noopener">Kneller &amp; Luborsky, J. Appl. Phys. 34, 656 (1963)</a></span></div></div>
+</section>
+
+<!-- ============ Custom material ============ -->
+<section class="advanced" id="advanced">
+  <div class="ahead">
+    <h2>Build your own material</h2>
+    <p>Enter a bulk band gap, the electron and hole effective masses, and the dielectric constant. The panel runs the Brus equation on your numbers. It shows the emission wavelength and the color the model predicts at the current diameter. The chart plots your curve next to the measured CdSe curve, so you can see where the model tracks the data and where it breaks down below about 3 nm.</p>
+  </div>
+  <div class="cgrid">
+    <div class="cform">
+      <label for="c-eg"><span class="cl">Bulk band gap <i>E</i><sub>g</sub></span><span class="cu">eV</span><input id="c-eg" type="number" step="0.01" min="0.1" max="6" value="1.74"></label>
+      <label for="c-me"><span class="cl">Electron mass <i>m</i><sub>e</sub>*</span><span class="cu">m₀</span><input id="c-me" type="number" step="0.01" min="0.01" max="5" value="0.13"></label>
+      <label for="c-mh"><span class="cl">Hole mass <i>m</i><sub>h</sub>*</span><span class="cu">m₀</span><input id="c-mh" type="number" step="0.01" min="0.01" max="5" value="0.45"></label>
+      <label for="c-eps"><span class="cl">Dielectric constant <i>ε</i><sub>r</sub></span><span class="cu"></span><input id="c-eps" type="number" step="0.1" min="1" max="40" value="10.6"></label>
+      <button id="c-reset" type="button">Reset to CdSe</button>
+      <p class="chint">The defaults are the CdSe constants, so the first comparison is a fair one. Change them to any material whose gap and masses you know.</p>
+    </div>
+    <div class="cout">
+      <div class="tiles">
+        <div class="tile"><b id="c-lam">644<small>nm</small></b><span>predicted emission</span></div>
+        <div class="tile"><b id="c-e">1.93<small>eV</small></b><span>predicted gap</span></div>
+        <div class="tile tile-col"><b id="c-col"><span class="sw" id="c-sw"></span></b><span id="c-colnote">color</span></div>
+      </div>
+      <div class="chartwrap"><canvas id="ch-cust"></canvas>
+        <div class="legend"><span><i style="background:#7fe0c4"></i>measured CdSe</span><span><i style="background:#ff8a5c"></i>your Brus curve</span><span><i class="dot" style="background:#7fe0c4"></i>measured points</span></div>
+      </div>
+      <p class="ccmp" id="c-cmp">At 6.0 nm: model 598 nm, measured CdSe 644 nm.</p>
+    </div>
+  </div>
+  <div class="note"><b>الافتراض</b><span>نفس معادلة بروس أعلاه: حاجز كروي لا نهائي، نطاقات مكافئة، كتلة مختزلة واحدة، وبلا حالات سطحية. الجسيمات الحقيقية الصغيرة تنبعث عادةً عند طول موجة أطول من التوقّع، بسبب ارتباط الإلكترون بالمثقب وتأثير السطح، ولهذا يقع منحنى القياس في CdSe فوق منحنى نموذجه عند الأقطار الصغيرة.</span></div>
+</section>
+</main>
+
+<footer>
+  <h3>Sources</h3>
+  <ol>
+    <li>L. E. Brus, <a href="https://doi.org/10.1063/1.447218" target="_blank" rel="noopener">Electron–electron and electron-hole interactions in small semiconductor crystallites, J. Chem. Phys. 80, 4403 (1984)</a>; <a href="https://doi.org/10.1021/j100403a003" target="_blank" rel="noopener">Electronic wave functions in semiconductor clusters, J. Phys. Chem. 90, 2555 (1986)</a>.</li>
+    <li>U. Poudyal et al., <a href="https://doi.org/10.1016/j.ssc.2025.115993" target="_blank" rel="noopener">Size-dependent fluorescence properties of CdSe quantum dots, Solid State Communications (2025)</a> — emission at 2.20 / 3.73 / 6.50 nm.</li>
+    <li>W. W. Yu, L. Qu, W. Guo, X. Peng, <a href="https://doi.org/10.1021/cm034081k" target="_blank" rel="noopener">Experimental Determination of the Extinction Coefficient of CdTe, CdSe and CdS Nanocrystals, Chem. Mater. 15, 2854 (2003)</a> — the sizing curve used for the color.</li>
+    <li>A. Derkachova, K. Kolwas, I. Demchenko, <a href="https://doi.org/10.1007/s11468-015-0128-7" target="_blank" rel="noopener">Dielectric Function for Gold in Plasmonics Applications, Plasmonics 11 (2016)</a>.</li>
+    <li>A. Crut et al., <a href="https://doi.org/10.1021/nl050062t" target="_blank" rel="noopener">Observation of Intrinsic Size Effects in the Optical Response of Individual Gold Nanoparticles, Nano Lett. (2005)</a>.</li>
+    <li>R. Gans, <a href="https://doi.org/10.1002/andp.19123420503" target="_blank" rel="noopener">Über die Form ultramikroskopischer Goldteilchen, Ann. Phys. 342, 881 (1912)</a>.</li>
+    <li>R. Saito, G. Dresselhaus, M. S. Dresselhaus, <a href="https://doi.org/10.1142/p080" target="_blank" rel="noopener">Physical Properties of Carbon Nanotubes (World Scientific, 1998)</a> — the metallic rule and the 1/d gap.</li>
+    <li>C. P. Bean, J. D. Livingston, <a href="https://doi.org/10.1063/1.2185850" target="_blank" rel="noopener">Superparamagnetism, J. Appl. Phys. 30, S120 (1959)</a>; E. F. Kneller, F. E. Luborsky, <a href="https://doi.org/10.1063/1.1729324" target="_blank" rel="noopener">Particle Size Dependence of Coercivity and Remanence of Single-Domain Particles, J. Appl. Phys. 34, 656 (1963)</a>.</li>
+    <li>P. Wyman, P.-P. Sloan, P. Shirley, <a href="https://jcgt.org/published/0002/02/01/" target="_blank" rel="noopener">Simple Analytic Approximations to the CIE XYZ Color Matching Functions, JCGT 2(2), 2013</a>.</li>
+  </ol>
+  <div class="sign"><span><b>Hana Hamoda</b></span></div>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* =====================================================================
+   Fundamental physical constants (CODATA 2018)
+   ===================================================================== */
+var HC=1239.841984, HBAR=1.054571817e-34, ME=9.1093837015e-31, QE=1.602176634e-19,
+    KB=1.380649e-23, MU0=1.25663706212e-6, E2_4PE0=1.4399645; /* e²/4πε₀ = 1.43996 eV·nm */
+
+/* =====================================================================
+   Spectrum to color: CIE 1931 color matching functions, Wyman/Sloan/Shirley (2013) approximation
+   ===================================================================== */
+function gs(x,mu,s1,s2){var s=x<mu?s1:s2,t=(x-mu)/s;return Math.exp(-0.5*t*t);}
+var CMFT=[],i,l;
+for(l=380;l<=780;l++){
+  CMFT.push([
+    1.056*gs(l,599.8,37.9,31.0)+0.362*gs(l,442.0,16.0,26.7)-0.065*gs(l,501.1,20.4,26.2),
+    0.821*gs(l,568.8,46.9,40.5)+0.286*gs(l,530.9,16.3,31.1),
+    1.217*gs(l,437.0,11.8,36.0)+0.681*gs(l,459.0,26.0,13.8)
+  ]);
+}
+var WX=0,WY=0,WZ=0;
+for(i=0;i<401;i++){WX+=CMFT[i][0];WY+=CMFT[i][1];WZ+=CMFT[i][2];}
+var CX=WX/401,CY=WY/401,CZ=WZ/401,D65=[0.95047,1.0,1.08883];
+
+/* w(lambda) returns a relative intensity. mode: 'emit' (emission) or 'trans' (transmitted light) */
+function specToRGB(w,mode){
+  var X=0,Y=0,Z=0,S=0,j,t,s;
+  for(j=0;j<401;j++){
+    s=w(380+j);
+    if(!(s>0)) continue;
+    t=CMFT[j]; X+=t[0]*s; Y+=t[1]*s; Z+=t[2]*s; S+=s;
+  }
+  if(S<=0) return {r:0,g:0,b:0,Yn:0,hex:'#000000'};
+  var Xn=X/S/CX*D65[0], Yn=Y/S/CY*D65[1], Zn=Z/S/CZ*D65[2];
+  var r= 3.2406*Xn-1.5372*Yn-0.4986*Zn,
+      g=-0.9689*Xn+1.8758*Yn+0.0415*Zn,
+      b= 0.0557*Xn-0.2040*Yn+1.0570*Zn;
+  var m=Math.max(r,g,b,1e-9); r/=m; g/=m; b/=m;
+  if(true){var mn=Math.min(r,g,b); if(mn>0.001){var k=(mode==='trans'?0.45:0.95)*mn; r-=k; g-=k; b-=k; var m2=Math.max(r,g,b,1e-9); r/=m2; g/=m2; b/=m2;}}
+  var br = mode==='trans' ? Math.min(1,0.55+0.45*Math.min(1,Yn*1.4))
+                          : (Yn<0.0025 ? 0 : Math.min(1,0.42+0.58*Math.min(1,Yn/0.9)));
+  function gm(v){v=Math.max(0,Math.min(1,v));return Math.round(255*Math.pow(v,0.4545)*br);}
+  var R=gm(r),G=gm(g),B=gm(b);
+  return {r:R,g:G,b:B,Yn:Yn,hex:'#'+[R,G,B].map(function(v){return ('0'+v.toString(16)).slice(-2);}).join('')};
+}
+function darken(hex,f){
+  var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return '#'+[Math.round(r*f),Math.round(g*f),Math.round(b*f)].map(function(v){return ('0'+v.toString(16)).slice(-2);}).join('');
+}
+
+/* =====================================================================
+   1) CdSe — Brus equation
+   Source: Brus, J. Chem. Phys. 80, 4403 (1984). Constants: Eg=1.74 eV,
+   me*=0.13 m0, mh*=0.45 m0, er=10.6
+   ===================================================================== */
+var CDSE={Eg:1.74,me:0.13,mh:0.45,eps:10.6};
+
+/* Measured sizing curve: Yu, Qu, Guo & Peng, Chem. Mater. 15, 2854 (2003)
+   D(λ) = 1.6122e-9 λ⁴ − 2.6575e-6 λ³ + 1.6242e-3 λ² − 0.4277 λ + 41.57  (nm)
+   Inverted numerically to get lambda from the diameter. Shift: measured emission/absorption offsets
+   in Poudyal et al. (21.5, 18.4, 17.1 nm at 2.20, 3.73, 6.50 nm). */
+function yuD(lam){return (((1.6122e-9*lam-2.6575e-6)*lam+1.6242e-3)*lam-0.4277)*lam+41.57;}
+function yuAbs(d){
+  var lo=380,hi=720,i,mid;
+  for(i=0;i<48;i++){mid=(lo+hi)/2; if(yuD(mid)>d) hi=mid; else lo=mid;}
+  return (lo+hi)/2;
+}
+var STOKES=[[2.20,21.5],[3.73,18.4],[6.50,17.1]];
+function stokes(d){
+  if(d<=STOKES[0][0]) return STOKES[0][1];
+  if(d>=STOKES[2][0]) return STOKES[2][1];
+  for(var i=0;i<2;i++){
+    var a=STOKES[i],b=STOKES[i+1];
+    if(d>=a[0]&&d<=b[0]) return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]);
+  }
+  return STOKES[2][1];
+}
+/* Emission wavelength from the measurement, clamped inside the visible range [400, 713] nm */
+function measLam(d){ return Math.max(400,Math.min(713,yuAbs(Math.min(d,16))+stokes(d))); }
+
+function brusCalc(d){
+  var R=d/2, mu=1/(1/CDSE.me+1/CDSE.mh);
+  var kin=(HBAR*HBAR*Math.PI*Math.PI)/(2*mu*ME*Math.pow(R*1e-9,2))/QE;
+  var coul=1.786*E2_4PE0/(CDSE.eps*R);
+  var E=Math.max(CDSE.Eg,CDSE.Eg+kin-coul);
+  return {E:E,kin:kin,coul:coul,lam:HC/E};
+}
+function cdseCalc(d){
+  var b=brusCalc(d);
+  var lam=measLam(d), E=HC/lam;
+  var col=specToRGB(function(x){var w=x<lam?11:13;return Math.exp(-0.5*Math.pow((x-lam)/w,2));},'emit');
+  return {d:d,lam:lam,E:E,col:col,brus:b,uv:lam<380,bulk:d>10};
+}
+
+/* =====================================================================
+   2) Gold — Drude plus interband correction
+   Source: Derkachova, Kolwas & Demchenko, Plasmonics 11 (2016): einf=9.84,
+   hbar*wp=9.01 eV, hbar*gamma=0.072 eV, logistic A=5.6, wc=2.4 eV, delta=0.17 eV
+   Size damping: gamma=gamma0+A*vF/R, A=0.25, vF=1.4e6 m/s (Crut et al. 2005)
+   ===================================================================== */
+var AU={ei:9.84,wp:9.010,g0:0.072,vf:1.4e6,A:0.25,em:1.77,ibA:5.6,ibC:2.4,ibD:0.17};
+function auGamma(D){ return AU.g0 + AU.A*AU.vf/(D*1e-9)*6.582119569e-16; }
+function auEps(lam,D){
+  var w=HC/lam, g=auGamma(D), w2=w*w, g2=g*g;
+  return [AU.ei-AU.wp*AU.wp/(w2+g2),
+          AU.wp*AU.wp*g/(w*(w2+g2)) + AU.ibA/(1+Math.exp(-(w-AU.ibC)/AU.ibD))];
+}
+function sphereShape(lam,D){
+  var e=auEps(lam,D), d1=e[0]+2*AU.em, d2=e[1];
+  return d2/(d1*d1+d2*d2);
+}
+function gansShape(lam,D,a){
+  if(a<=1.001) return sphereShape(lam,D);
+  var e2r=1-1/(a*a), e=Math.sqrt(e2r);
+  var L=(1-e2r)/e2r*(-1+Math.log((1+e)/(1-e))/(2*e));
+  var Lt=(1-L)/2, ep=auEps(lam,D), e1=ep[0], e2=ep[1];
+  function f(Lj){ var t=e1+(1-Lj)/Lj*AU.em; return e2/(t*t+e2*e2)/(Lj*Lj); }
+  return f(L)+2*f(Lt);
+}
+function findPeak(fn,lo,hi){
+  var bl=lo,bv=0;
+  for(var x=lo;x<=hi;x+=0.5){var v=fn(x);if(v>bv){bv=v;bl=x;}}
+  return {lam:bl,amp:bv};
+}
+function goldCalc(d,agg){
+  var p=findPeak(function(x){return sphereShape(x,d);},380,780), OD=5.0;
+  var col=specToRGB(function(x){return Math.exp(-sphereShape(x,d)/p.amp*OD);},'trans');
+  var pa=agg>1.001?findPeak(function(x){return gansShape(x,d,agg);},380,900):p;
+  var aggCol=specToRGB(function(x){return Math.exp(-gansShape(x,d,agg)/pa.amp*OD);},'trans');
+  return {d:d,peak:p.lam,gamma:auGamma(d),col:col,aggPeak:pa.lam,aggCol:aggCol};
+}
+
+/* =====================================================================
+   3) Carbon nanotube — zone folding
+   d = a*sqrt(n^2+nm+m^2)/pi, metallic when (n-m) mod 3 = 0, Eg = 2*gamma0*aC-C/d
+   Source: Saito/Dresselhaus; a=0.246 nm, gamma0=2.7 eV, aC-C=0.142 nm
+   ===================================================================== */
+var LAT=0.246, GAM=2.7, ACC=0.142, EGNM=2*GAM*ACC; /* 0.767 eV·nm */
+var TUBES=(function(){
+  var out=[],n,m,dd;
+  for(n=1;n<=430;n++){
+    for(m=0;m<=n;m++){
+      dd=LAT*Math.sqrt(n*n+n*m+m*m)/Math.PI;
+      if(dd>46) break;
+      out.push({n:n,m:m,d:dd,metal:((n-m)%3===0)});
+    }
+  }
+  out.sort(function(a,b){return a.d-b.d;});
+  return out;
+})();
+function nearestTube(d,metal){
+  var best=null,bd=1e9;
+  for(var k=0;k<TUBES.length;k++){
+    var t=TUBES[k];
+    if(metal!==null && t.metal!==metal) continue;
+    var e=Math.abs(t.d-d);
+    if(e<bd){bd=e;best=t;}
+    if(t.d>d+2) break;
+  }
+  return best;
+}
+function cntCalc(d){
+  var semi=nearestTube(d,false), met=nearestTube(d,true);
+  var dsemi=semi.d, eg=EGNM/dsemi;
+  return {d:d,semi:semi,met:met,eg:eg,lam:HC/eg};
+}
+
+/* =====================================================================
+   4) Magnetite — superparamagnetic blocking
+   KV = 25 kBT => dB = (150 kBT/piK)^(1/3); Hc = 2K/mu0Ms [1-(dB/d)^1.5]
+   Source: Bean & Livingston (1959); Kneller & Luborsky (1963)
+   K=1.35e4 J/m3, Ms=4.8e5 A/m
+   ===================================================================== */
+var MAG={K:1.35e4,Ms:4.8e5,T:300,crit:25};
+var DB=Math.pow(6*MAG.crit*KB*MAG.T/(Math.PI*MAG.K),1/3)*1e9;
+function magCalc(d){
+  var V=Math.PI/6*Math.pow(d*1e-9,3), ratio=MAG.K*V/(KB*MAG.T);
+  var Hc=d<=DB?0:(2*MAG.K/(MU0*MAG.Ms))*(1-Math.pow(DB/d,1.5));
+  return {ratio:ratio,Hc:Hc/1000,blocked:d>DB,db:DB};
+}
+
+/* =====================================================================
+   Charts
+   ===================================================================== */
+var WAVE_CACHE=[];
+function waveColor(nm){
+  var k=Math.round(nm/10)*10, hit=WAVE_CACHE[k];
+  if(hit) return hit;
+  var c=specToRGB(function(x){return Math.exp(-0.5*Math.pow((x-nm)/9,2));},'emit');
+  WAVE_CACHE[k]=c.hex; return c.hex;
+}
+function frame(cv,x0,x1,y0,y1,xt,yt){
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var W=cv.clientWidth||320,H=cv.clientHeight||150;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  var g=cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  try{g.direction='ltr';}catch(e){}
+  var PR=58,PL=8,PT=12,PB=20, pw=W-PR-PL, ph=H-PT-PB;
+  function X(v){return PL+(v-x0)/(x1-x0)*pw;}
+  function Y(v){return H-PB-(v-y0)/(y1-y0)*ph;}
+  g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=1;
+  g.font='9.5px ui-monospace,SFMono-Regular,monospace'; g.textBaseline='middle';
+  for(var k=0;k<=3;k++){
+    var yy=Math.round(PT+ph*k/3)+.5, val=y1-(y1-y0)*k/3;
+    g.beginPath(); g.moveTo(PL,yy); g.lineTo(W-PR,yy); g.stroke();
+    g.fillStyle='rgba(180,188,200,.7)'; g.textAlign='right';
+    g.fillText(yt(val),W-5,yy);
+  }
+  g.textBaseline='top'; g.textAlign='center'; g.fillStyle='rgba(180,188,200,.6)';
+  (xt||[]).forEach(function(v){ g.fillText(String(v),X(v),H-PB+5); });
+  return {g:g,X:X,Y:Y,W:W,H:H,PL:PL,PR:PR,PT:PT,PB:PB,pw:pw,ph:ph};
+}
+function drawLine(f,pts,color,width,dash){
+  var g=f.g; g.save(); g.beginPath();
+  g.strokeStyle=color; g.lineWidth=width||1.8; g.lineJoin='round'; g.lineCap='round';
+  if(dash) g.setLineDash(dash);
+  var started=false;
+  for(var k=0;k<pts.length;k++){
+    var p=pts[k]; if(!isFinite(p[1])) continue;
+    var x=f.X(p[0]), y=f.Y(p[1]);
+    if(!started){g.moveTo(x,y);started=true;} else g.lineTo(x,y);
+  }
+  g.stroke(); g.restore();
+}
+function drawDot(f,v,c,r,ring){
+  var g=f.g,x=f.X(v[0]),y=f.Y(v[1]);
+  if(ring){g.beginPath();g.fillStyle='rgba(7,8,11,.9)';g.arc(x,y,r+2.2,0,6.2832);g.fill();}
+  g.beginPath(); g.fillStyle=c; g.arc(x,y,r,0,6.2832); g.fill();
+}
+function drawVLine(f,v,color,dash){
+  var g=f.g; g.save(); g.beginPath(); g.setLineDash(dash||[]);
+  g.strokeStyle=color; g.lineWidth=1;
+  g.moveTo(f.X(v),f.PT); g.lineTo(f.X(v),f.H-f.PB); g.stroke(); g.restore();
+}
+
+var chCdse=document.getElementById('ch-cdse'),
+    chGold=document.getElementById('ch-gold'),
+    chCnt=document.getElementById('ch-cnt'),
+    chMag=document.getElementById('ch-mag');
+
+function drawCdse(r){
+  var f=frame(chCdse,1,10,350,800,[1,5,10],function(v){return Math.round(v)+' nm';});
+  var g=f.g;
+  /* visible-spectrum strip on the y axis */
+  var gr=g.createLinearGradient(0,f.Y(780),0,f.Y(380));
+  for(var w=380;w<=780;w+=25) gr.addColorStop((780-w)/400,waveColor(w));
+  g.fillStyle=gr; g.fillRect(f.W-f.PR+6,f.Y(780),7,f.Y(380)-f.Y(780));
+  var pts=[],pts2=[];
+  for(var d=1;d<=10.001;d+=0.1){pts.push([d,measLam(d)]);pts2.push([d,brusCalc(d).lam]);}
+  drawLine(f,pts2,'#ff8a5c',1.6,[5,4]);
+  drawLine(f,pts,'#7fe0c4',2.2);
+  [[2.20,505],[3.73,596],[6.50,650]].forEach(function(p){drawDot(f,p,'#7fe0c4',3.2,true);});
+  if(r.d<=10) drawDot(f,[r.d,r.lam],'#fff',3.6,true);
+  drawVLine(f,Math.min(10,r.d),'rgba(255,255,255,.22)',[3,3]);
+}
+function drawGold(r,agg){
+  var f=frame(chGold,380,780,0,1.15,[380,500,600,700,780],function(v){return v.toFixed(2);});
+  var p=findPeak(function(x){return sphereShape(x,r.d);},380,780);
+  var pts=[],x;
+  for(x=380;x<=780;x+=1) pts.push([x,sphereShape(x,r.d)/p.amp]);
+  drawLine(f,pts,'#e8b04b',2);
+  if(agg>1.001){
+    var pa=findPeak(function(y){return gansShape(y,r.d,agg);},380,900), pts2=[];
+    for(x=380;x<=780;x+=1) pts2.push([x,gansShape(x,r.d,agg)/pa.amp]);
+    drawLine(f,pts2,'#8b5cf6',1.8,[5,3]);
+    drawVLine(f,pa.lam,'rgba(139,92,246,.5)',[3,3]);
+  }
+  drawVLine(f,r.peak,'rgba(232,176,75,.45)',[3,3]);
+}
+function drawCnt(r){
+  var f=frame(chCnt,1,40,0,2.0,[1,10,20,30,40],function(v){return v.toFixed(1);});
+  var g=f.g;
+  /* visible range band: Eg > 1.77 eV */
+  g.fillStyle='rgba(127,224,196,.07)';
+  g.fillRect(f.PL,f.Y(2.0),f.pw,f.Y(1.77)-f.Y(2.0));
+  g.fillStyle='rgba(127,224,196,.55)'; g.textAlign='left'; g.textBaseline='top';
+  g.font='9.5px ui-monospace,monospace';
+  g.fillText('visible',f.PL+4,f.Y(2.0)+2);
+  var pts=[];
+  for(var d=1;d<=40;d+=0.5) pts.push([d,EGNM/d]);
+  drawLine(f,pts,'#9fb4c9',2);
+  drawDot(f,[r.d,Math.min(2.0,EGNM/r.d)],'#7fe0c4',3.4,true);
+  drawVLine(f,r.d,'rgba(255,255,255,.18)',[3,3]);
+}
+function drawMag(r){
+  var f=frame(chMag,1,40,0,30,[1,10,20,30,40],function(v){return v.toFixed(0);});
+  var g=f.g;
+  drawVLine(f,DB,'rgba(127,224,196,.55)',[4,4]);
+  g.fillStyle='rgba(127,224,196,.5)'; g.font='9.5px ui-monospace,monospace';
+  g.textAlign='right'; g.textBaseline='top';
+  g.fillText('dB',f.X(DB)-4,f.PT+1);
+  var pts=[];
+  for(var d=1;d<=40;d+=0.25) pts.push([d,magCalc(d).Hc]);
+  drawLine(f,pts,'#8fa3b8',2);
+  drawDot(f,[r.d,r.Hc],'#fff',3.4,true);
+}
+
+/* =====================================================================
+   State and interface
+   ===================================================================== */
+var S={d:6,m:'cdse',agg:1};
+var PEAK1=findPeak(function(x){return sphereShape(x,1);},380,780).lam;
+function $(id){return document.getElementById(id);}
+
+function fmtUm(nm){ return nm>2000 ? (nm/1000).toFixed(1)+'<small>µm</small>' : Math.round(nm)+'<small>nm</small>'; }
+
+function update(){
+  var d=S.d, c=cdseCalc(d), g=goldCalc(d,S.agg), n=cntCalc(d), m=magCalc(d);
+
+  /* ---- CdSe card ---- */
+  var oc=$('spec-cdse');
+  oc.classList.toggle('uv',c.uv);
+  if(!c.uv){
+    oc.style.setProperty('--c',c.col.hex); oc.style.setProperty('--c2',darken(c.col.hex,0.28));
+  }
+  $('sub-cdse').textContent = c.uv ? 'outside the visible range' : (c.bulk ? 'bulk, no confinement' : 'quantum dot');
+  $('met-cdse').innerHTML = '<b>'+Math.round(c.lam)+'</b> nm<i class="mtag">measured</i>';
+
+  /* ---- gold card ---- */
+  var og=$('spec-gold');
+  og.style.setProperty('--c',g.col.hex); og.style.setProperty('--c2',darken(g.col.hex,0.3));
+  $('met-gold').innerHTML='<b>'+Math.round(g.peak)+'</b> nm';
+
+  /* ---- nanotube card ---- */
+  $('spec-cnt').style.setProperty('--t',(12+(d-1)/39*14).toFixed(1)+'px');
+  $('spec-cnt').style.setProperty('--cell',(9-(d-1)/39*4).toFixed(1)+'px');
+  $('met-cnt').innerHTML='<b>'+n.eg.toFixed(2)+'</b> eV';
+
+  /* ---- magnetite card ---- */
+  $('spec-mag').classList.toggle('jitter',!m.blocked);
+  $('met-mag').innerHTML='<b>'+(m.ratio<10?m.ratio.toFixed(1):Math.round(m.ratio))+'</b> k<sub>B</sub>T';
+
+  /* ---- CdSe panel ---- */
+  $('cdse-lam').innerHTML = Math.round(c.lam)+'<small>nm</small>';
+  $('cdse-e').innerHTML = c.E.toFixed(2)+'<small>eV</small>';
+  $('cdse-shift').innerHTML = (c.brus.lam<380?'UV ':'')+Math.round(c.brus.lam)+'<small>nm</small>';
+  $('dot-cdse').style.background = c.uv ? '#8a60ff' : c.col.hex;
+
+  /* ---- gold panel ---- */
+  $('gold-peak').innerHTML=Math.round(g.peak)+'<small>nm</small>';
+  $('gold-gam').innerHTML=g.gamma.toFixed(3)+'<small>eV</small>';
+  $('gold-shift').innerHTML=(g.peak-PEAK1>=0?'+':'−')+Math.abs(Math.round(g.peak-PEAK1))+'<small>nm</small>';
+  $('dot-gold').style.background=g.col.hex;
+  $('agg-v').textContent=S.agg.toFixed(2);
+  $('agg-peak').textContent=Math.round(g.aggPeak)+' nm';
+  $('agg-note').textContent = S.agg<=1.001 ? 'single sphere' : (S.agg<1.4?'starting to aggregate':'extended chain');
+
+  /* ---- nanotube panel ---- */
+  $('cnt-d').innerHTML=n.semi.d.toFixed(2)+'<small>nm</small>';
+  $('cnt-eg').innerHTML=n.eg.toFixed(3)+'<small>eV</small>';
+  $('cnt-lam').innerHTML=fmtUm(n.lam);
+  $('cnt-metal').textContent='('+n.met.n+','+n.met.m+') · '+n.met.d.toFixed(2)+' nm';
+  $('cnt-semi').textContent='('+n.semi.n+','+n.semi.m+') · '+n.semi.d.toFixed(2)+' nm';
+  $('dot-cnt').style.background='#9fb4c9';
+
+  /* ---- magnetite panel ---- */
+  $('mag-ratio').innerHTML=(m.ratio<10?m.ratio.toFixed(2):Math.round(m.ratio));
+  $('mag-hc').innerHTML=(m.Hc<0.05?'0':m.Hc.toFixed(1))+'<small>kA/m</small>';
+  $('mag-state').textContent=m.blocked?'blocked':'superpara\u00ADmagnetic';
+  $('dot-mag').style.background=m.blocked?'#8fa3b8':'#5f7488';
+
+  /* ---- charts ---- */
+  if(S.m==='cdse') drawCdse(c);
+  else if(S.m==='gold') drawGold(g,S.agg);
+  else if(S.m==='cnt') drawCnt(n);
+  else drawMag(m);
+  updateCust();
+}
+
+function setD(v,fromField){
+  var raw=parseFloat(v);
+  if(!isFinite(raw)) return;
+  S.d=Math.round(Math.max(1,Math.min(100,raw))*10)/10;
+  var sv=Math.max(1,Math.min(40,S.d));
+  $('size').value=sv;
+  $('size').style.setProperty('--fill',((sv-1)/39*100).toFixed(2)+'%');
+  if(!fromField) $('dfree').value=S.d.toFixed(1);
+  update();
+}
+function select(m){
+  S.m=m;
+  ['cdse','gold','cnt','mag'].forEach(function(k){
+    $('t-'+k).setAttribute('aria-selected',k===m?'true':'false');
+    $('p-'+k).classList.toggle('on',k===m);
+  });
+  update();
+}
+
+/* events */
+Array.prototype.forEach.call(document.querySelectorAll('.card'),function(btn){
+  btn.addEventListener('click',function(){select(btn.dataset.m);});
+});
+$('size').addEventListener('input',function(e){setD(e.target.value);});
+$('dfree').addEventListener('input',function(e){setD(e.target.value,true);});
+$('dfree').addEventListener('blur',function(){ $('dfree').value=S.d.toFixed(1); });
+$('agg').addEventListener('input',function(e){
+  S.agg=parseFloat(e.target.value);
+  update();
+});
+var rt;
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(update,120);});
+
+/* axis tick positions */
+(function(){
+  var t=$('ticks').children, vals=[1,5,10,20,30,40];
+  for(var k=0;k<t.length;k++){
+    t[k].style.position='absolute';
+    t[k].style.left=((vals[k]-1)/39*100).toFixed(2)+'%';
+    t[k].style.transform='translateX(-50%)';
+  }
+})();
+
+/* ---- custom material ---- */
+var CUST={Eg:1.74,me:0.13,mh:0.45,eps:10.6};
+var CDEF={Eg:1.74,me:0.13,mh:0.45,eps:10.6};
+function brusP(d,P){
+  var R=d/2, mu=1/(1/P.me+1/P.mh);
+  var kin=(HBAR*HBAR*Math.PI*Math.PI)/(2*mu*ME*Math.pow(R*1e-9,2))/QE;
+  var coul=1.786*E2_4PE0/(P.eps*R);
+  var E=Math.max(0.05,P.Eg+kin-coul);
+  return {E:E,kin:kin,coul:coul,lam:HC/E};
+}
+function custColor(lam){
+  if(lam<380||lam>780) return {hex:'#0b0d12',ok:false};
+  var c=specToRGB(function(x){var w=x<lam?11:13;return Math.exp(-0.5*Math.pow((x-lam)/w,2));},'emit');
+  return {hex:c.hex,ok:true};
+}
+function drawCust(){
+  var f=frame($('ch-cust'),1,10,350,800,[1,5,10],function(v){return Math.round(v)+' nm';});
+  var pts=[],pts2=[],d;
+  for(d=1;d<=10.001;d+=0.1){
+    pts.push([d,measLam(d)]);
+    pts2.push([d,Math.min(800,brusP(d,CUST).lam)]);
+  }
+  drawLine(f,pts,'#7fe0c4',2.2);
+  drawLine(f,pts2,'#ff8a5c',1.8,[5,4]);
+  [[2.20,505],[3.73,596],[6.50,650]].forEach(function(q){drawDot(f,q,'#7fe0c4',3.2,true);});
+  if(S.d<=10&&S.d>=1) drawDot(f,[S.d,Math.min(800,brusP(S.d,CUST).lam)],'#fff',3.4,true);
+  drawVLine(f,Math.min(10,Math.max(1,S.d)),'rgba(255,255,255,.2)',[3,3]);
+}
+function updateCust(){
+  var b=brusP(S.d,CUST), col=custColor(b.lam), sw=$('c-sw');
+  $('c-lam').innerHTML=Math.round(b.lam)+'<small>nm</small>';
+  $('c-e').innerHTML=b.E.toFixed(2)+'<small>eV</small>';
+  if(col.ok){
+    sw.style.background=col.hex; sw.style.boxShadow='0 0 20px '+col.hex;
+    $('c-colnote').textContent='color at this size';
+  }else{
+    sw.style.background='#0b0d12'; sw.style.boxShadow='none';
+    $('c-colnote').textContent=(b.lam<380?'no visible color, ultraviolet':'no visible color, infrared');
+  }
+  $('c-cmp').textContent='At '+S.d.toFixed(1)+' nm: model '+Math.round(b.lam)+' nm, measured CdSe '+Math.round(measLam(S.d))+' nm.';
+  drawCust();
+}
+function readCust(){
+  var eg=parseFloat($('c-eg').value), me=parseFloat($('c-me').value), mh=parseFloat($('c-mh').value), ep=parseFloat($('c-eps').value);
+  if(isFinite(eg)) CUST.Eg=Math.max(0.1,Math.min(6,eg));
+  if(isFinite(me)) CUST.me=Math.max(0.01,Math.min(5,me));
+  if(isFinite(mh)) CUST.mh=Math.max(0.01,Math.min(5,mh));
+  if(isFinite(ep)) CUST.eps=Math.max(1,Math.min(40,ep));
+  updateCust();
+}
+['c-eg','c-me','c-mh','c-eps'].forEach(function(id){
+  $(id).addEventListener('input',readCust);
+});
+$('c-reset').addEventListener('click',function(){
+  CUST={Eg:CDEF.Eg,me:CDEF.me,mh:CDEF.mh,eps:CDEF.eps};
+  $('c-eg').value=CDEF.Eg; $('c-me').value=CDEF.me; $('c-mh').value=CDEF.mh; $('c-eps').value=CDEF.eps;
+  updateCust();
+});
+
+/* direct link: ?d=12&m=gold&agg=1.6 */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('agg')){S.agg=Math.max(1,Math.min(2.2,parseFloat(q.get('agg'))));$('agg').value=S.agg;}
+    if(q.get('m')&&['cdse','gold','cnt','mag'].indexOf(q.get('m'))>=0) S.m=q.get('m');
+    setD(q.get('d')||6);
+    select(S.m);
+  }catch(e){setD(6);select('cdse');}
+})();
+})();
+</script>
+</body>
+</html>
